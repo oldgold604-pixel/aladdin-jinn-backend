@@ -6,7 +6,7 @@ import sqlite3
 import random
 from collections import Counter
 
-app = FastAPI(title="Aladdin's Jinn - Cyber War Room Terminal v10.0", version="10.0")
+app = FastAPI(title="Aladdin's Jinn - Cyber War Room Terminal v10.1", version="10.1")
 
 app.add_middleware(
     CORSMiddleware,
@@ -121,7 +121,6 @@ def get_analytics():
         jodis = [row[0] for row in rows if row[0]]
         jodi_counts = Counter(jodis).most_common(5)
 
-        # Generate pseudo statistical metrics
         hot_jodis = [item[0] for item in jodi_counts] if jodi_counts else ["42", "89", "15", "73", "26"]
         cold_jodis = ["04", "11", "58", "92", "37"]
         
@@ -138,8 +137,7 @@ def get_analytics():
 
 @app.get("/", response_class=HTMLResponse)
 def serve_dashboard():
-    return """
-<!DOCTYPE html>
+    html_content = """<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -177,14 +175,12 @@ def serve_dashboard():
 <body class="min-h-screen flex flex-col scanline">
     <canvas id="matrixCanvas"></canvas>
 
-    <!-- BOOT SCREEN OVERLAY -->
     <div id="bootScreen" class="fixed inset-0 bg-black z-50 flex flex-col justify-center items-start p-8 font-mono text-sm text-cyberGreen transition-opacity duration-700">
-        <p class="text-gold-400 font-orbitron text-xl mb-4 glow-gold">[ALADDIN'S JINN v10.0] - AI ANALYTICS KERNEL BOOT</p>
+        <p class="text-gold-400 font-orbitron text-xl mb-4 glow-gold">[ALADDIN'S JINN v10.1] - AI ANALYTICS KERNEL BOOT</p>
         <div id="bootLogs" class="space-y-1 text-xs text-gray-400 max-h-96 overflow-hidden"></div>
         <p class="mt-4 animate-pulse text-gold-400">LOADING STATISTICAL PATTERN ENGINES...</p>
     </div>
 
-    <!-- MAIN HEADER -->
     <header class="border-b border-gold-500/30 bg-cardBg/90 backdrop-blur sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
             <div class="flex items-center space-x-3">
@@ -206,9 +202,7 @@ def serve_dashboard():
         </div>
     </header>
 
-    <!-- MAIN BODY -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-        <!-- TOP ACTIONS & STATUS BAR -->
         <div class="bg-cardBg/80 border border-gold-500/40 rounded-xl p-5 shadow-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
                 <h2 class="font-orbitron text-lg font-bold text-gold-400">Live Quantum Market Matrix & AI Insights</h2>
@@ -224,7 +218,6 @@ def serve_dashboard():
             </div>
         </div>
 
-        <!-- AI ANALYTICS INSIGHTS PANEL (OPTION 2 FEATURE) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="bg-cardBg border border-gold-500/30 rounded-xl p-4 space-y-3 shadow-xl">
                 <h3 class="font-orbitron text-xs font-bold text-gold-400 uppercase tracking-wider flex items-center gap-2">
@@ -258,16 +251,12 @@ def serve_dashboard():
             </div>
         </div>
 
-        <!-- MARKETS GRID -->
-        <div id="marketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Dynamically injected -->
-        </div>
+        <div id="marketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-        <!-- HACKER CLI TERMINAL BOX -->
         <div class="bg-gray-950 border border-cyberGreen/40 rounded-xl p-4 space-y-3 shadow-inner">
             <div class="flex justify-between items-center border-b border-gray-800 pb-2 text-xs">
                 <span class="text-cyberGreen font-bold">> HACKER COMMAND SHELL (Type 'help' for commands)</span>
-                <span class="text-gray-500">Secure TTY v10.0</span>
+                <span class="text-gray-500">Secure TTY v10.1</span>
             </div>
             <div id="consoleLog" class="text-gray-300 space-y-1 h-28 overflow-y-auto text-xs font-mono">
                 <p>> [SYSTEM]: AI Pattern Recognition Engine online.</p>
@@ -285,7 +274,6 @@ def serve_dashboard():
     </footer>
 
     <script>
-        // Matrix Rain Animation
         const canvas = document.getElementById('matrixCanvas');
         const ctx = canvas.getContext('2d');
         canvas.width = window.innerWidth;
@@ -309,7 +297,6 @@ def serve_dashboard():
         }
         setInterval(drawMatrix, 50);
 
-        // Boot screen simulated logs
         const bootLogs = [
             "[OK] Loading secure crypto & AI modules...",
             "[OK] Initializing frequency table counters...",
@@ -335,7 +322,6 @@ def serve_dashboard():
             }
         }, 300);
 
-        // Clock & Market Fetcher
         let currentSeconds = 0, currentMinutes = 0, currentHours = 0;
         setInterval(() => {
             currentSeconds++;
@@ -446,7 +432,6 @@ def serve_dashboard():
             fetchAnalytics();
         }
 
-        // CLI Interactive Commands
         function handleCLI(event) {
             if (event.key === 'Enter') {
                 const input = document.getElementById('cliInput');
@@ -479,3 +464,5 @@ def serve_dashboard():
     </script>
 </body>
 </html>
+"""
+    return html_content
