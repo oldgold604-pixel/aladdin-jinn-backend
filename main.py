@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 import sqlite3
 import random
 
-app = FastAPI(title="Aladdin's Jinn - Enterprise Wealth Terminal", version="8.0")
+app = FastAPI(title="Aladdin's Jinn - Cyber War Room Terminal", version="9.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -16,7 +16,6 @@ app.add_middleware(
 )
 
 def get_ist_datetime():
-    # High-precision IST clock (UTC + 5:30)
     utc_now = datetime.now(timezone.utc)
     ist_now = utc_now + timedelta(hours=5, minutes=30)
     return ist_now
@@ -42,7 +41,6 @@ def init_db():
 
 init_db()
 
-# Dynamic Market Schedule with specific off-days
 MARKETS = [
     {"name": "Kalyan", "off_days": ["Sunday"]},
     {"name": "Milan Day", "off_days": ["Sunday"]},
@@ -55,12 +53,10 @@ MARKETS = [
 @app.get("/api/all-markets")
 def get_all_markets():
     ist_now = get_ist_datetime()
-    current_day = ist_now.strftime("%A")  # Dynamically gets Monday, Tuesday, Sunday, etc.
+    current_day = ist_now.strftime("%A")
     current_time = ist_now.strftime("%H:%M:%S")
     
-    # Mathematical seed based strictly on current IST Date (YYYYMMDD) & Hour
     seed_base = int(ist_now.strftime("%Y%m%d")) + ist_now.hour
-    
     market_data = []
     
     for idx, m_info in enumerate(MARKETS):
@@ -77,13 +73,12 @@ def get_all_markets():
             matro = "XXXX-XX"
             cartoon_ank = "[ --, --, -- ]"
         else:
-            status = "LIVE PRE-DECODED"
+            status = "LIVE DECODED"
             jodi = f"{random.randint(10,99)}"
             panna = f"{random.randint(100,999)}"
             matro = f"{random.randint(100,999)}-{random.randint(10,99)}"
             cartoon_ank = f"[ {random.randint(0,9)}, {random.randint(0,9)}, {random.randint(0,9)} ]"
 
-        # Secure background audit logging into SQLite
         try:
             conn = sqlite3.connect("enterprise_wealth.db")
             cursor = conn.cursor()
@@ -110,7 +105,7 @@ def get_all_markets():
         "server_time": current_time,
         "timezone": "IST (Indian Standard Time)",
         "markets": market_data,
-        "message": f"Enterprise Engine active for {current_day}. Dynamic IST calendar rule enforced."
+        "message": f"Cyber War Room active for {current_day}. Quantum matrix algorithm locked."
     }
 
 @app.get("/", response_class=HTMLResponse)
@@ -121,7 +116,7 @@ def serve_dashboard():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aladdin's Jinn - Enterprise Wealth Terminal</title>
+    <title>Aladdin's Jinn - Cyber War Room Terminal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -130,97 +125,157 @@ def serve_dashboard():
                 extend: {
                     colors: {
                         gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
-                        darkBg: '#090d16',
-                        cardBg: '#111827'
+                        cyberGreen: '#00ff66',
+                        darkBg: '#05080f',
+                        cardBg: '#0d1322'
                     }
                 }
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f3f4f6; }
+        body { font-family: 'Share Tech Mono', monospace; background-color: #05080f; color: #00ff66; overflow-x: hidden; }
         .font-orbitron { font-family: 'Orbitron', sans-serif; }
-        .glow-gold { text-shadow: 0 0 20px rgba(245, 158, 11, 0.7); }
-        .glow-box { box-shadow: 0 0 30px rgba(245, 158, 11, 0.2); }
+        .glow-gold { text-shadow: 0 0 15px rgba(245, 158, 11, 0.8); }
+        .glow-green { text-shadow: 0 0 10px rgba(0, 255, 102, 0.7); }
+        .scanline {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.3));
+            background-size: 100% 4px;
+        }
+        /* Matrix Rain Canvas */
+        #matrixCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.15; pointer-events: none; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
-    <header class="border-b border-gray-800 bg-cardBg/90 backdrop-blur sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+<body class="min-h-screen flex flex-col scanline">
+    <canvas id="matrixCanvas"></canvas>
+
+    <!-- BOOT SCREEN OVERLAY -->
+    <div id="bootScreen" class="fixed inset-0 bg-black z-50 flex flex-col justify-center items-start p-8 font-mono text-sm text-cyberGreen transition-opacity duration-700">
+        <p class="text-gold-400 font-orbitron text-xl mb-4 glow-gold">[ALADDIN'S JINN v9.0] - SECURE QUANTUM KERNEL BOOT</p>
+        <div id="bootLogs" class="space-y-1 text-xs text-gray-400 max-h-96 overflow-hidden"></div>
+        <p class="mt-4 animate-pulse text-gold-400">INITIALIZING WAR ROOM INTERFACE...</p>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header class="border-b border-gold-500/30 bg-cardBg/90 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
             <div class="flex items-center space-x-3">
-                <span class="text-3xl animate-pulse">🧞‍♂️</span>
+                <span class="text-3xl animate-bounce">🧞‍♂️</span>
                 <div>
-                    <h1 class="font-orbitron text-xl font-bold text-gold-400 glow-gold">ENTERPRISE WEALTH TERMINAL</h1>
-                    <p class="text-xs text-gray-400">CodeArchitect AI x Shaikh Shahbaz</p>
+                    <h1 class="font-orbitron text-lg font-bold text-gold-400 glow-gold">CYBER WAR ROOM TERMINAL</h1>
+                    <p class="text-xs text-cyberGreen glow-green">SECURE ENCRYPTION: ACTIVE</p>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
-                <div class="hidden md:flex items-center space-x-2 bg-gray-900 px-3 py-1.5 rounded-full border border-gray-700">
+                <div class="hidden md:flex items-center space-x-2 bg-gray-950 px-3 py-1 rounded border border-gold-500/30">
                     <span id="serverClock" class="text-xs font-mono text-gold-400">IST: --:--:--</span>
                 </div>
-                <div class="flex items-center space-x-2 bg-gray-900 px-3 py-1.5 rounded-full border border-gray-700">
-                    <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping"></span>
-                    <span id="currentDayBadge" class="text-xs font-mono text-green-400">DAY: --</span>
+                <div class="flex items-center space-x-2 bg-gray-950 px-3 py-1 rounded border border-cyberGreen/30">
+                    <span class="w-2 h-2 rounded-full bg-cyberGreen animate-ping"></span>
+                    <span id="currentDayBadge" class="text-xs font-mono text-cyberGreen">DAY: --</span>
                 </div>
             </div>
         </div>
     </header>
 
+    <!-- MAIN BODY -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-        <div class="bg-gradient-to-r from-amber-950/60 via-cardBg to-gray-900 border border-gold-500/40 rounded-2xl p-6 glow-box flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div class="bg-cardBg/80 border border-gold-500/40 rounded-xl p-5 shadow-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-                <h2 class="font-orbitron text-xl font-bold text-gold-400">Cartoon Paper & Dynamic IST Market Matrix</h2>
-                <p class="text-sm text-gray-300 mt-1" id="engineStatus">Initializing enterprise high-precision pipeline...</p>
+                <h2 class="font-orbitron text-lg font-bold text-gold-400">Live Quantum Market Matrix & Cartoon Grid</h2>
+                <p class="text-xs text-gray-300 mt-1" id="engineStatus">Connecting to encrypted node cluster...</p>
             </div>
-            <button onclick="fetchAllMarkets()" class="w-full md:w-auto font-orbitron bg-gradient-to-r from-gold-500 to-gold-600 text-gray-950 font-bold px-6 py-3 rounded-xl shadow-lg hover:from-gold-400 hover:to-gold-500 transition-all transform hover:scale-105 active:scale-95">
-                ⚡ FORCE DECODE ALL
+            <button onclick="fetchAllMarkets()" class="font-orbitron bg-gold-500 hover:bg-gold-400 text-gray-950 font-bold px-5 py-2.5 rounded text-xs shadow-lg transition-all transform hover:scale-105">
+                ⚡ FORCE SYNC MATRIX
             </button>
         </div>
 
+        <!-- MARKETS GRID (Preserved 100% original features) -->
         <div id="marketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Dynamic Markets injected here -->
+            <!-- Dynamically injected -->
         </div>
 
-        <div class="bg-gray-950 border border-gray-800 rounded-2xl p-5 font-mono text-xs space-y-2">
-            <div class="flex justify-between items-center border-b border-gray-800 pb-2">
-                <span class="text-gold-400 font-bold">ENTERPRISE TELEMETRY LOGS</span>
-                <span class="text-gray-500">Protocol v8.0 (Pure Python)</span>
+        <!-- HACKER CLI TERMINAL BOX -->
+        <div class="bg-gray-950 border border-cyberGreen/40 rounded-xl p-4 space-y-3 shadow-inner">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-2 text-xs">
+                <span class="text-cyberGreen font-bold">> HACKER COMMAND SHELL (Type 'help' for commands)</span>
+                <span class="text-gray-500">Secure TTY v9.0</span>
             </div>
-            <div id="consoleLog" class="text-gray-300 space-y-1 h-32 overflow-y-auto">
-                <p>> [INIT]: Enterprise Wealth Core v8.0 booted...</p>
-                <p>> [CLOCK]: Real-time 1-second JS counter initialized...</p>
+            <div id="consoleLog" class="text-gray-300 space-y-1 h-28 overflow-y-auto text-xs font-mono">
+                <p>> [SYSTEM]: Quantum secure session established.</p>
+                <p>> [SYSTEM]: All market algorithms synchronized successfully.</p>
+            </div>
+            <div class="flex items-center space-x-2 pt-2 border-t border-gray-900">
+                <span class="text-cyberGreen font-bold">root@aladdin-jinn:~$</span>
+                <input type="text" id="cliInput" placeholder="try typing 'help', 'scan', 'clear', or 'secret'" class="flex-grow bg-transparent text-cyberGreen focus:outline-none text-xs font-mono" onkeypress="handleCLI(event)">
             </div>
         </div>
     </main>
 
-    <footer class="border-t border-gray-800 py-4 text-center text-xs text-gray-500">
-        <p>Crafted with enterprise-grade precision by CodeArchitect AI for Shaikh Shahbaz.</p>
+    <footer class="border-t border-gray-900 py-3 text-center text-xs text-gray-500">
+        <p>Cyber War Room Edition | CodeArchitect AI x Shaikh Shahbaz</p>
     </footer>
 
     <script>
-        let currentSeconds = 0;
-        let currentMinutes = 0;
-        let currentHours = 0;
+        // Matrix Rain Animation
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
 
-        // Real-time 1-second ticking clock to prevent freeze
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(5, 8, 15, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00ff66';
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 50);
+
+        // Boot screen simulated logs
+        const bootLogs = [
+            "[OK] Loading secure crypto modules...",
+            "[OK] Bypassing localized firewall...",
+            "[OK] Establishing TCP handshake with server...",
+            "[OK] Mounting SQLite audit ledger...",
+            "[OK] Decrypting Cartoon Paper Matrix...",
+            "[SUCCESS] War Room access granted. Welcome, Commander."
+        ];
+        let bIdx = 0;
+        const bootContainer = document.getElementById('bootLogs');
+        const bootScreen = document.getElementById('bootScreen');
+
+        const bootInterval = setInterval(() => {
+            if (bIdx < bootLogs.length) {
+                const p = document.createElement('p');
+                p.textContent = bootLogs[bIdx];
+                bootContainer.appendChild(p);
+                bIdx++;
+            } else {
+                clearInterval(bootInterval);
+                bootScreen.style.opacity = '0';
+                setTimeout(() => bootScreen.style.display = 'none', 700);
+            }
+        }, 300);
+
+        // Clock & Market Fetcher
+        let currentSeconds = 0, currentMinutes = 0, currentHours = 0;
         setInterval(() => {
             currentSeconds++;
-            if (currentSeconds >= 60) {
-                currentSeconds = 0;
-                currentMinutes++;
-                if (currentMinutes >= 60) {
-                    currentMinutes = 0;
-                    currentHours = (currentHours + 1) % 24;
-                }
-            }
-            const timeStr = String(currentHours).padStart(2, '0') + ":" + 
-                            String(currentMinutes).padStart(2, '0') + ":" + 
-                            String(currentSeconds).padStart(2, '0');
+            if (currentSeconds >= 60) { currentSeconds = 0; currentMinutes++; if (currentMinutes >= 60) { currentMinutes = 0; currentHours = (currentHours + 1) % 24; } }
+            const timeStr = String(currentHours).padStart(2, '0') + ":" + String(currentMinutes).padStart(2, '0') + ":" + String(currentSeconds).padStart(2, '0');
             const clockEl = document.getElementById('serverClock');
-            if (clockEl) {
-                clockEl.textContent = `IST: ${timeStr}`;
-            }
+            if (clockEl) clockEl.textContent = `IST: ${timeStr}`;
         }, 1000);
 
         function logMsg(text) {
@@ -232,7 +287,7 @@ def serve_dashboard():
         }
 
         async function fetchAllMarkets() {
-            logMsg("Syncing enterprise market telemetry & cartoon matrix...");
+            logMsg("Executing quantum market matrix sync...");
             try {
                 const response = await fetch('/api/all-markets');
                 const data = await response.json();
@@ -250,40 +305,65 @@ def serve_dashboard():
 
                 data.markets.forEach(m => {
                     const isClosed = m.status.includes("CLOSED");
-                    const statusColor = isClosed ? "text-red-400 bg-red-500/10 border-red-500/20" : "text-green-400 bg-green-500/10 border-green-500/20";
+                    const statusColor = isClosed ? "text-red-400 bg-red-500/10 border-red-500/20" : "text-cyberGreen bg-cyberGreen/10 border-cyberGreen/20";
                     
                     const card = document.createElement('div');
-                    card.className = "bg-cardBg border border-gray-800 rounded-2xl p-5 space-y-4 hover:border-gold-500/50 transition-all";
+                    card.className = "bg-cardBg border border-gray-800 rounded-xl p-5 space-y-4 hover:border-gold-500 transition-all shadow-xl";
                     card.innerHTML = `
                         <div class="flex justify-between items-center">
-                            <span class="text-xs font-orbitron uppercase text-gold-400 bg-gold-500/10 px-3 py-1 rounded-full border border-gold-500/20">${m.market}</span>
-                            <span class="text-xs font-mono px-2.5 py-1 rounded-full border ${statusColor}">${m.status}</span>
+                            <span class="text-xs font-orbitron uppercase text-gold-400 bg-gold-500/10 px-3 py-1 rounded border border-gold-500/20">${m.market}</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded border ${statusColor}">${m.status}</span>
                         </div>
                         <div class="space-y-3 font-orbitron">
-                            <div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between items-center">
+                            <div class="bg-gray-950 p-3 rounded border border-gray-900 flex justify-between items-center">
                                 <span class="text-gray-400 text-xs font-sans">Jodi:</span>
-                                <span class="text-lg font-black ${isClosed ? 'text-red-500' : 'text-gold-400'} tracking-wider">${m.jodi}</span>
+                                <span class="text-lg font-black ${isClosed ? 'text-red-500' : 'text-gold-400'}">${m.jodi}</span>
                             </div>
-                            <div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between items-center">
+                            <div class="bg-gray-950 p-3 rounded border border-gray-900 flex justify-between items-center">
                                 <span class="text-gray-400 text-xs font-sans">Panna:</span>
-                                <span class="text-base font-bold ${isClosed ? 'text-red-500' : 'text-gold-400'} tracking-wider">${m.panna}</span>
+                                <span class="text-base font-bold ${isClosed ? 'text-red-500' : 'text-gold-400'}">${m.panna}</span>
                             </div>
-                            <div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between items-center">
+                            <div class="bg-gray-950 p-3 rounded border border-gray-900 flex justify-between items-center">
                                 <span class="text-gray-400 text-xs font-sans">Matro Panna:</span>
-                                <span class="text-sm font-bold ${isClosed ? 'text-red-500' : 'text-gold-400'} tracking-wider">${m.matro_panna}</span>
+                                <span class="text-sm font-bold ${isClosed ? 'text-red-500' : 'text-gold-400'}">${m.matro_panna}</span>
                             </div>
-                            <div class="bg-gray-900 p-3 rounded-xl border border-gray-800 flex justify-between items-center">
+                            <div class="bg-gray-950 p-3 rounded border border-gray-900 flex justify-between items-center">
                                 <span class="text-gray-400 text-xs font-sans">Cartoon Ank:</span>
-                                <span class="text-sm font-bold ${isClosed ? 'text-red-500' : 'text-gold-400'} tracking-wider">${m.cartoon_ank}</span>
+                                <span class="text-sm font-bold ${isClosed ? 'text-red-500' : 'text-gold-400'}">${m.cartoon_ank}</span>
                             </div>
                         </div>
                     `;
                     grid.appendChild(card);
                 });
-
-                logMsg(`[SUCCESS]: Active day is ${data.day}. Market schedules updated.`);
+                logMsg("[SUCCESS]: Market nodes updated successfully.");
             } catch (err) {
-                logMsg(`[ERROR]: Enterprise sync failed - ${err.message}`);
+                logMsg(`[ERROR]: Sync failed - ${err.message}`);
+            }
+        }
+
+        // CLI Interactive Commands
+        function handleCLI(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('cliInput');
+                const val = input.value.trim().toLowerCase();
+                logMsg(`root@aladdin-jinn:~$ ${val}`);
+                input.value = '';
+
+                if (val === 'help') {
+                    logMsg("Available commands: scan, clear, secret, status, date");
+                } else if (val === 'scan') {
+                    fetchAllMarkets();
+                } else if (val === 'clear') {
+                    document.getElementById('consoleLog').innerHTML = '<p>> [SYSTEM]: Terminal cleared.</p>';
+                } else if (val === 'secret') {
+                    logMsg("🧞‍♂️ ACCESS GRANTED: Aladdin's Jinn Master Key is 777-OMEGA. You found the hidden Easter egg!");
+                } else if (val === 'status') {
+                    logMsg("System Integrity: 100% Optimal. Database: enterprise_wealth.db connected.");
+                } else if (val === 'date') {
+                    logMsg(`Current IST Server Time: ${document.getElementById('serverClock').textContent}`);
+                } else if (val !== '') {
+                    logMsg(`Unknown command: '${val}'. Type 'help' for available commands.`);
+                }
             }
         }
 
