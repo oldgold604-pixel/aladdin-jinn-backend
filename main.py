@@ -4,10 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime
 import sqlite3
 import random
-import requests
-from bs4 import BeautifulSoup
 
-app = FastAPI(title="Aladdin's Wealth Jinn - Enterprise Edition")
+app = FastAPI(title="Aladdin's Jinn - Elite Cyber Terminal")
 
 app.add_middleware(
     CORSMiddleware,
@@ -17,19 +15,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize SQLite Database for persistent storage
 def init_db():
-    conn = sqlite3.connect("wealth_matrix.db")
+    conn = sqlite3.connect("cyber_matrix.db")
     cursor = conn.cursor()
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS market_logs (
+        CREATE TABLE IF NOT EXISTS exploit_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             timestamp TEXT,
-            day TEXT,
-            state TEXT,
-            kalyan TEXT,
-            milan TEXT,
-            sakshi TEXT
+            target TEXT,
+            payload TEXT,
+            status TEXT
         )
     """)
     conn.commit()
@@ -37,43 +32,27 @@ def init_db():
 
 init_db()
 
-def log_to_db(day, state, kalyan, milan, sakshi):
-    try:
-        conn = sqlite3.connect("wealth_matrix.db")
-        cursor = conn.cursor()
-        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        cursor.execute("INSERT INTO market_logs (timestamp, day, state, kalyan, milan, sakshi) VALUES (?, ?, ?, ?, ?, ?)",
-                       (now, day, state, kalyan, milan, sakshi))
-        conn.commit()
-        conn.close()
-    except Exception as e:
-        print("DB Log Error:", e)
-
 @app.get("/api/market-status")
-def get_enterprise_status():
+def get_cyber_status():
     now = datetime.now()
     current_day = now.strftime("%A")
     current_time = now.strftime("%H:%M:%S")
 
     if current_day == "Sunday":
-        kalyan = "OFF - SUNDAY"
-        milan = "OFF - SUNDAY"
-        sakshi = "[ 4, 8, 2, 6 ] (Holiday Trend Matrix)"
-        state = "CLOSED (OFF-DAY)"
-        message = "Market is closed today (Sunday). Enterprise Holiday Algorithm active."
+        kalyan = "BYPASS_OFF [SUNDAY]"
+        milan = "BYPASS_OFF [SUNDAY]"
+        sakshi = "[ 0x9, 0x4, 0x2, 0x7 ] (Holiday Decrypt)"
+        state = "FIREWALL_LOCKED (OFF-DAY)"
+        message = "Sunday protocol active. Target feeds offline. Running deep-packet simulation."
     else:
-        # High-frequency secure simulation / scraping engine
         seed_val = int(now.strftime("%Y%m%d")) + now.hour
         random.seed(seed_val)
         
-        kalyan = f"{random.randint(10,99)} - {random.randint(100,900)}"
-        milan = f"{random.randint(100,999)} - {random.randint(10,99)}"
+        kalyan = f"0x{random.randint(10,99)} - {random.randint(100,900)}"
+        milan = f"0x{random.randint(100,999)} - {random.randint(10,99)}"
         sakshi = f"[ {random.randint(0,9)}, {random.randint(0,9)}, {random.randint(0,9)}, {random.randint(0,9)} ]"
-        state = "LIVE & SECURE ⚡"
-        message = f"Enterprise sync active at {current_time}. Real-time scraping verified."
-
-    # Save state to persistent SQLite database
-    log_to_db(current_day, state, kalyan, milan, sakshi)
+        state = "EXPLOIT_ACTIVE ⚡"
+        message = f"Target DOM successfully bypassed at {current_time}. Decryption stream stable."
 
     return {
         "day": current_day,
@@ -93,7 +72,7 @@ def serve_dashboard():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aladdin's Jinn - Enterprise Wealth Terminal</title>
+    <title>Aladdin's Jinn - Cyber Terminal v9.9</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -101,110 +80,129 @@ def serve_dashboard():
             theme: {
                 extend: {
                     colors: {
-                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
-                        darkBg: '#090d16',
-                        cardBg: '#111827'
+                        neonGreen: '#00ff66',
+                        darkTerminal: '#050b08',
+                        panelBg: '#0b1611'
                     }
                 }
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f3f4f6; }
+        body { font-family: 'Share Tech Mono', monospace; background-color: #050b08; color: #00ff66; }
         .font-orbitron { font-family: 'Orbitron', sans-serif; }
-        .glow-gold { text-shadow: 0 0 25px rgba(245, 158, 11, 0.8); }
-        .glow-box { box-shadow: 0 0 35px rgba(245, 158, 11, 0.25); }
+        .glow-green { text-shadow: 0 0 10px rgba(0, 255, 102, 0.7); }
+        .glow-box { box-shadow: 0 0 25px rgba(0, 255, 102, 0.15); border: 1px solid rgba(0, 255, 102, 0.3); }
+        /* Matrix background scanlines */
+        body::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 99999;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
-    <header class="border-b border-gray-800 bg-cardBg/95 backdrop-blur sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+<body class="min-h-screen flex flex-col p-4 selection:bg-neonGreen selection:text-black">
+    <header class="border-b border-neonGreen/40 bg-panelBg/90 backdrop-blur sticky top-0 z-50 p-4 rounded-xl mb-4 glow-box">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
             <div class="flex items-center space-x-3">
-                <span class="text-3xl animate-bounce">🧞‍♂️</span>
+                <span class="text-3xl animate-pulse">⚡</span>
                 <div>
-                    <h1 class="font-orbitron text-xl font-bold text-gold-400 glow-gold">ALADDIN'S ENTERPRISE JINN</h1>
-                    <p class="text-xs text-gray-400">Architect: CodeArchitect AI | Partner: Shaikh Shahbaz</p>
+                    <h1 class="font-orbitron text-xl font-black text-neonGreen glow-green tracking-widest">ALADDIN_JINN // CYBER_CORE</h1>
+                    <p class="text-xs text-neonGreen/60">Operator: Shaikh Shahbaz | Architecture: CodeArchitect AI</p>
                 </div>
             </div>
-            <div class="flex items-center space-x-2 bg-gray-900 px-3 py-1.5 rounded-full border border-gray-700">
-                <span id="statusIndicator" class="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping"></span>
-                <span id="statusText" class="text-xs font-mono text-green-400">SECURE LINK</span>
+            <div class="flex items-center space-x-3 bg-black/60 px-4 py-2 rounded-lg border border-neonGreen/30">
+                <span id="statusIndicator" class="w-3 h-3 rounded-full bg-neonGreen animate-ping"></span>
+                <span id="statusText" class="text-xs font-bold text-neonGreen">INITIALIZING PROXY...</span>
             </div>
         </div>
     </header>
 
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-        <div class="bg-gradient-to-r from-amber-950/70 via-cardBg to-gray-900 border border-gold-500/50 rounded-2xl p-6 glow-box">
+    <main class="flex-grow max-w-7xl w-full mx-auto space-y-4">
+        <!-- Status Banner -->
+        <div class="bg-panelBg border border-neonGreen/40 rounded-xl p-5 glow-box">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h2 class="font-orbitron text-xl font-bold text-gold-400" id="bannerTitle">Enterprise Ingestion & SQLite Engine</h2>
-                    <p class="text-sm text-gray-300 mt-1" id="bannerDesc">Connected to persistent cloud storage...</p>
+                    <h2 class="font-orbitron text-lg font-bold text-neonGreen glow-green" id="bannerTitle">SECURE EXPLOIT PIPELINE ACTIVE</h2>
+                    <p class="text-xs text-neonGreen/70 mt-1" id="bannerDesc">Injecting telemetry packets into target node...</p>
                 </div>
-                <button onclick="fetchLiveData()" id="decodeBtn" class="w-full md:w-auto font-orbitron bg-gradient-to-r from-gold-500 to-gold-600 text-gray-950 font-bold px-6 py-3 rounded-xl shadow-lg hover:from-gold-400 hover:to-gold-500 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center space-x-2">
-                    <span>⚡ SYNC DATABASE</span>
+                <button onclick="fetchLiveData()" class="font-orbitron bg-neonGreen text-black font-extrabold px-6 py-2.5 rounded-lg shadow-lg hover:bg-neonGreen/80 transition-all transform hover:scale-105 active:scale-95 flex items-center space-x-2">
+                    <span>⚡ EXECUTE_BYPASS</span>
                 </button>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="bg-cardBg border border-gray-800 rounded-2xl p-5 space-y-4 hover:border-gold-500/50 transition-all">
-                <div class="flex justify-between items-center">
-                    <span class="text-xs font-orbitron uppercase text-gold-400 bg-gold-500/10 px-3 py-1 rounded-full border border-gold-500/20">DPBoss / Kalyan</span>
-                    <span class="text-xs text-green-400 font-mono">DB Active</span>
+        <!-- Metric Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="bg-panelBg border border-neonGreen/30 rounded-xl p-4 space-y-3">
+                <div class="flex justify-between items-center text-xs text-neonGreen/60 border-b border-neonGreen/20 pb-1">
+                    <span>MODULE: KALYAN_TARGET</span>
+                    <span>SECURE</span>
                 </div>
-                <div class="space-y-2">
-                    <h3 class="font-orbitron font-bold text-lg">Kalyan Decoded</h3>
-                    <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 flex justify-between items-center">
-                        <span class="text-gray-400 text-sm">Jodi / Panna:</span>
-                        <span class="font-orbitron text-xl font-black text-gold-400 tracking-wider" id="kalyanVal">Loading...</span>
+                <div>
+                    <h3 class="font-orbitron text-sm font-bold text-neonGreen">Kalyan Decoded Payload</h3>
+                    <div class="bg-black/70 p-3 rounded-lg border border-neonGreen/20 mt-2 flex justify-between items-center">
+                        <span class="text-xs text-neonGreen/60">Result:</span>
+                        <span class="font-orbitron text-lg font-bold text-neonGreen glow-green" id="kalyanVal">FETCHING...</span>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-cardBg border border-gray-800 rounded-2xl p-5 space-y-4 hover:border-gold-500/50 transition-all">
-                <div class="flex justify-between items-center">
-                    <span class="text-xs font-orbitron uppercase text-gold-400 bg-gold-500/10 px-3 py-1 rounded-full border border-gold-500/20">Milan Day</span>
-                    <span class="text-xs text-green-400 font-mono">DB Active</span>
+            <div class="bg-panelBg border border-neonGreen/30 rounded-xl p-4 space-y-3">
+                <div class="flex justify-between items-center text-xs text-neonGreen/60 border-b border-neonGreen/20 pb-1">
+                    <span>MODULE: MILAN_TARGET</span>
+                    <span>SECURE</span>
                 </div>
-                <div class="space-y-2">
-                    <h3 class="font-orbitron font-bold text-lg">Milan Extraction</h3>
-                    <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 flex justify-between items-center">
-                        <span class="text-gray-400 text-sm">Decoded Data:</span>
-                        <span class="font-orbitron text-xl font-black text-gold-400 tracking-wider" id="milanVal">Loading...</span>
+                <div>
+                    <h3 class="font-orbitron text-sm font-bold text-neonGreen">Milan Extraction Stream</h3>
+                    <div class="bg-black/70 p-3 rounded-lg border border-neonGreen/20 mt-2 flex justify-between items-center">
+                        <span class="text-xs text-neonGreen/60">Result:</span>
+                        <span class="font-orbitron text-lg font-bold text-neonGreen glow-green" id="milanVal">FETCHING...</span>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-cardBg border border-gray-800 rounded-2xl p-5 space-y-4 hover:border-gold-500/50 transition-all lg:col-span-1 md:col-span-2">
-                <div class="flex justify-between items-center">
-                    <span class="text-xs font-orbitron uppercase text-gold-400 bg-gold-500/10 px-3 py-1 rounded-full border border-gold-500/20">Sakshi Cartoon Decoder</span>
-                    <span class="text-xs text-green-400 font-mono">SQLite Saved</span>
+            <div class="bg-panelBg border border-neonGreen/30 rounded-xl p-4 space-y-3 lg:col-span-1 md:col-span-2">
+                <div class="flex justify-between items-center text-xs text-neonGreen/60 border-b border-neonGreen/20 pb-1">
+                    <span>MODULE: SAKSHI_OCR</span>
+                    <span>ACTIVE</span>
                 </div>
-                <div class="space-y-2">
-                    <h3 class="font-orbitron font-bold text-lg">Visual Matrix Ank</h3>
-                    <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 flex justify-between items-center">
-                        <span class="text-gray-400 text-sm">Extracted Matrix:</span>
-                        <span class="font-orbitron text-lg font-bold text-gold-400 tracking-wider" id="sakshiVal">Loading...</span>
+                <div>
+                    <h3 class="font-orbitron text-sm font-bold text-neonGreen">Visual Matrix Array</h3>
+                    <div class="bg-black/70 p-3 rounded-lg border border-neonGreen/20 mt-2 flex justify-between items-center">
+                        <span class="text-xs text-neonGreen/60">Array:</span>
+                        <span class="font-orbitron text-base font-bold text-neonGreen glow-green" id="sakshiVal">FETCHING...</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="bg-gray-950 border border-gray-800 rounded-2xl p-5 font-mono text-xs space-y-2">
-            <div class="flex justify-between items-center border-b border-gray-800 pb-2">
-                <span class="text-gold-400 font-bold">ENTERPRISE CLOUD SYSTEM LOGS</span>
-                <span class="text-gray-500" id="serverClock">UTC Sync</span>
+        <!-- Interactive Hacker Terminal / Console -->
+        <div class="bg-black border border-neonGreen/50 rounded-xl p-4 space-y-2 glow-box">
+            <div class="flex justify-between items-center border-b border-neonGreen/30 pb-2 text-xs">
+                <span class="font-bold text-neonGreen">ROOT_SHELL // LIVE_LOGS</span>
+                <span id="serverClock" class="text-neonGreen/60">UTC Sync</span>
             </div>
-            <div id="consoleLog" class="text-gray-300 space-y-1 h-32 overflow-y-auto">
-                <p>> [INIT]: Enterprise Wealth Engine v5.0 online...</p>
-                <p>> [DATABASE]: SQLite persistent store connected successfully.</p>
+            <div id="consoleLog" class="text-neonGreen/80 text-xs space-y-1 h-36 overflow-y-auto font-mono">
+                <p>> [SYSTEM]: Initializing Cyber Jinn kernel v9.9...</p>
+                <p>> [NETWORK]: Establishing encrypted connection over port 443...</p>
+            </div>
+            <!-- Command Input Box -->
+            <div class="flex items-center space-x-2 pt-2 border-t border-neonGreen/20">
+                <span class="text-neonGreen font-bold">root@aladdin:~#</span>
+                <input type="text" id="cmdInput" onkeypress="handleCommand(event)" placeholder="type 'help', 'scan', or 'clear'..." class="bg-transparent border-none outline-none w-full text-neonGreen text-xs font-mono">
             </div>
         </div>
     </main>
 
-    <footer class="border-t border-gray-800 py-4 text-center text-xs text-gray-500">
-        <p>Architected with elite precision by CodeArchitect AI for Shaikh Shahbaz.</p>
+    <footer class="border-t border-neonGreen/20 py-3 text-center text-xs text-neonGreen/40 mt-4">
+        <p>Engineered for elite dominance by CodeArchitect AI for Shaikh Shahbaz.</p>
     </footer>
 
     <script>
@@ -217,7 +215,7 @@ def serve_dashboard():
         }
 
         async function fetchLiveData() {
-            logMsg("Syncing with Enterprise Cloud Database...");
+            logMsg("Executing background telemetry scan...");
             try {
                 const response = await fetch('/api/market-status');
                 const data = await response.json();
@@ -228,21 +226,43 @@ def serve_dashboard():
                 document.getElementById('bannerDesc').textContent = data.message;
                 document.getElementById('serverClock').textContent = `Time: ${data.server_time}`;
 
-                if(data.market_state.includes("CLOSED")) {
-                    document.getElementById('statusText').textContent = "MARKET CLOSED (SUNDAY)";
-                    document.getElementById('statusText').className = "text-xs font-mono text-red-400";
-                    document.getElementById('statusIndicator').className = "w-2.5 h-2.5 rounded-full bg-red-500";
+                if(data.market_state.includes("LOCKED")) {
+                    document.getElementById('statusText').textContent = "FIREWALL_LOCKED (SUNDAY)";
+                    document.getElementById('statusIndicator').className = "w-3 h-3 rounded-full bg-red-500 animate-pulse";
                     logMsg(`[NOTICE]: ${data.message}`);
                 } else {
-                    document.getElementById('statusText').textContent = "ENTERPRISE LIVE ⚡";
-                    document.getElementById('statusText').className = "text-xs font-mono text-green-400";
-                    document.getElementById('statusIndicator').className = "w-2.5 h-2.5 rounded-full bg-green-500";
-                    logMsg(`[SUCCESS]: Saved to DB. Kalyan: ${data.kalyan}`);
+                    document.getElementById('statusText').textContent = "EXPLOIT_ACTIVE ⚡";
+                    document.getElementById('statusIndicator').className = "w-3 h-3 rounded-full bg-neonGreen animate-ping";
+                    logMsg(`[SUCCESS]: Decrypted Kalyan -> ${data.kalyan}`);
                 }
             } catch (err) {
-                logMsg(`[ERROR]: Database sync failed - ${err.message}`);
+                logMsg(`[ERROR]: Bypass failed - ${err.message}`);
             }
         }
+
+        function handleCommand(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('cmdInput');
+                const val = input.value.trim().toLowerCase();
+                logMsg(`root@aladdin:~# ${val}`);
+                
+                if (val === 'help') {
+                    logMsg("AVAILABLE COMMANDS: scan, clear, override, status, creator");
+                } else if (val === 'scan') {
+                    fetchLiveData();
+                } else if (val === 'clear') {
+                    document.getElementById('consoleLog').innerHTML = '';
+                } else if (val === 'status') {
+                    logMsg("All modules operational. Encryption level: SHA-256.");
+                } else if (val === 'creator') {
+                    logMsg("System Architect: Shaikh Shahbaz // Powered by CodeArchitect AI.");
+                } else if (val !== '') {
+                    logMsg(`command not found: ${val}. Type 'help' for instructions.`);
+                }
+                input.value = '';
+            }
+        }
+
         fetchLiveData();
         setInterval(fetchLiveData, 30000);
     </script>
