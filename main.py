@@ -2,11 +2,10 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timezone, timedelta
-from pydantic import BaseModel
 import sqlite3
 import random
 
-app = FastAPI(title="Aladdin's Jinn - Enterprise Wealth Terminal", version="7.0")
+app = FastAPI(title="Aladdin's Jinn - Enterprise Wealth Terminal", version="8.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -53,14 +52,7 @@ MARKETS = [
     {"name": "Main Bazar", "off_days": ["Sunday"]}
 ]
 
-class MarketResponse(BaseModel):
-    day: str
-    server_time: str
-    timezone: str
-    markets: list
-    message: str
-
-@app.get("/api/all-markets", response_model=MarketResponse)
+@app.get("/api/all-markets")
 def get_all_markets():
     ist_now = get_ist_datetime()
     current_day = ist_now.strftime("%A")  # Dynamically gets Monday, Tuesday, Sunday, etc.
@@ -73,7 +65,6 @@ def get_all_markets():
     
     for idx, m_info in enumerate(MARKETS):
         market = m_info["name"]
-        # Dynamic check: If today's IST day matches market's off-days list
         is_off_day = current_day in m_info["off_days"]
         
         m_seed = seed_base + idx
@@ -194,10 +185,10 @@ def serve_dashboard():
         <div class="bg-gray-950 border border-gray-800 rounded-2xl p-5 font-mono text-xs space-y-2">
             <div class="flex justify-between items-center border-b border-gray-800 pb-2">
                 <span class="text-gold-400 font-bold">ENTERPRISE TELEMETRY LOGS</span>
-                <span class="text-gray-500">Protocol v7.0 (High-Level)</span>
+                <span class="text-gray-500">Protocol v8.0 (Pure Python)</span>
             </div>
             <div id="consoleLog" class="text-gray-300 space-y-1 h-32 overflow-y-auto">
-                <p>> [INIT]: Enterprise Wealth Core v7.0 booted...</p>
+                <p>> [INIT]: Enterprise Wealth Core v8.0 booted...</p>
                 <p>> [CLOCK]: Real-time 1-second JS counter initialized...</p>
             </div>
         </div>
@@ -246,7 +237,6 @@ def serve_dashboard():
                 const response = await fetch('/api/all-markets');
                 const data = await response.json();
                 
-                // Parse server time to sync local real-time counter precisely
                 const timeParts = data.server_time.split(':');
                 currentHours = parseInt(timeParts[0], 10);
                 currentMinutes = parseInt(timeParts[1], 10);
@@ -298,7 +288,7 @@ def serve_dashboard():
         }
 
         fetchAllMarkets();
-        setInterval(fetchAllMarkets, 30000); // Background sync every 30s
+        setInterval(fetchAllMarkets, 30000);
     </script>
 </body>
 </html>
