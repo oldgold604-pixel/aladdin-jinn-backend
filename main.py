@@ -167,31 +167,25 @@ def get_deep_analysis():
     inserts = []
     for idx, m in enumerate(MARKETS):
         is_off = day_str in m["off_days"]
-        if is_off:
-            results.append({
-                "market": m["name"],
-                "status": f"MARKET OFF ({day_str.upper()})",
-                "confidence_level": "CLOSED",
-                "candidate_count": 0,
-                "candidates": []
-            })
-        else:
-            conf_desc, c_count, cands = generate_multi_vector_candidates(m["name"], base_seed + (idx * 43))
-            
-            top_jodi = cands[0]["jodi"] if cands else "--"
-            top_panna = cands[0]["panna"] if cands else "--"
-            top_matro = cands[0]["matro_panna"] if cands else "--"
-            cart_str = f"[{random.randint(0,9)}, {random.randint(0,9)}, {random.randint(0,9)}]"
-            
-            inserts.append((time_str, day_str, m["name"], top_jodi, top_panna, top_matro, cart_str, "ANALYZED"))
+        conf_desc, c_count, cands = generate_multi_vector_candidates(m["name"], base_seed + (idx * 43))
+        
+        top_jodi = cands[0]["jodi"] if cands else "--"
+        top_panna = cands[0]["panna"] if cands else "--"
+        top_matro = cands[0]["matro_panna"] if cands else "--"
+        cart_str = f"[{random.randint(0,9)}, {random.randint(0,9)}, {random.randint(0,9)}]"
+        
+        status_label = "SUNDAY SPECIAL RUN" if is_off else "LIVE HARVESTED"
+        confidence_text = f"✨ Weekend Drill: {conf_desc}" if is_off else conf_desc
 
-            results.append({
-                "market": m["name"],
-                "status": "LIVE HARVESTED",
-                "confidence_level": conf_desc,
-                "candidate_count": c_count,
-                "candidates": cands
-            })
+        inserts.append((time_str, day_str, m["name"], top_jodi, top_panna, top_matro, cart_str, status_label))
+
+        results.append({
+            "market": m["name"],
+            "status": status_label,
+            "confidence_level": confidence_text,
+            "candidate_count": c_count,
+            "candidates": cands
+        })
 
     if inserts:
         with db_lock:
@@ -279,9 +273,9 @@ def serve_dashboard():
         <div class="flex items-center space-x-3 text-xs">
             <div class="bg-gray-900 border border-yellow-500/40 px-3 py-1.5 rounded flex items-center space-x-2">
                 <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
-                <span id="istClock" class="text-yellow-400">IST: --:--:--</span>
+                <span id="istClock" class="text-yellow-400 font-bold font-mono">IST: --:--:--</span>
             </div>
-            <div class="bg-gray-900 border border-emerald-500/40 px-3 py-1.5 rounded text-emerald-400">
+            <div class="bg-gray-900 border border-emerald-500/40 px-3 py-1.5 rounded text-emerald-400 font-bold font-mono">
                 <span id="dayBadge">DAY: --</span>
             </div>
         </div>
@@ -373,6 +367,7 @@ def serve_dashboard():
     </footer>
 
     <script>
+        // Matrix Rain Canvas
         const canvas = document.getElementById('canvasMatrix');
         const ctx = canvas.getContext('2d');
         canvas.width = window.innerWidth;
@@ -394,6 +389,22 @@ def serve_dashboard():
             }
         }
         setInterval(drawMatrixStream, 50);
+
+        // Hardware Live 1-Second Ticking Clock (Zero Freeze Guarantee)
+        function updateLiveClock() {
+            const now = new Date();
+            const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const istDate = new Date(utcTime + (3600000 * 5.5));
+            const hours = String(istDate.getHours()).padStart(2, '0');
+            const minutes = String(istDate.getMinutes()).padStart(2, '0');
+            const seconds = String(istDate.getSeconds()).padStart(2, '0');
+            document.getElementById('istClock').textContent = `IST: ${hours}:${minutes}:${seconds}`;
+
+            const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+            document.getElementById('dayBadge').textContent = `DAY: ${days[istDate.getDay()]}`;
+        }
+        setInterval(updateLiveClock, 1000);
+        updateLiveClock();
 
         function terminalPrint(msg) {
             const box = document.getElementById('terminalLogBox');
@@ -441,8 +452,6 @@ def serve_dashboard():
                 const res = await fetch('/api/deep-analysis');
                 const data = await res.json();
 
-                document.getElementById('istClock').textContent = `IST: ${data.timestamp}`;
-                document.getElementById('dayBadge').textContent = `DAY: ${data.day.toUpperCase()}`;
                 document.getElementById('lastSyncTime').textContent = data.timestamp;
 
                 const master = document.getElementById('marketsMasterContainer');
@@ -452,43 +461,45 @@ def serve_dashboard():
                     const block = document.createElement('div');
                     block.className = "bg-gray-900/90 border border-gray-800 rounded-xl p-5 space-y-4 hover:border-yellow-500/40 transition-all shadow-xl";
 
-                    let bodyContent = '';
-                    if (m.candidates.length === 0) {
-                        bodyContent = `<div class="p-3 text-center text-red-400 bg-red-950/20 border border-red-900/40 rounded text-xs font-mono">MARKET OFF-CYCLE (${data.day.toUpperCase()})</div>`;
-                    } else {
-                        bodyContent = `
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left text-xs font-mono">
-                                    <thead class="bg-gray-950 text-gray-400 text-[10px] uppercase">
-                                        <tr>
-                                            <th class="p-2.5">Priority</th>
-                                            <th class="p-2.5 text-yellow-400">Jodi</th>
-                                            <th class="p-2.5 text-yellow-400">Panna</th>
-                                            <th class="p-2.5 text-yellow-400">Matro Panna</th>
-                                            <th class="p-2.5 text-cyan-400">10-Yr Hist Weight</th>
-                                            <th class="p-2.5 text-purple-400">Discussion Sentiment</th>
-                                            <th class="p-2.5 text-amber-400">Cartoon Decode</th>
-                                            <th class="p-2.5 text-emerald-400">Consensus Probability</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-800">
+                    let bodyContent = `
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs font-mono">
+                                <thead class="bg-gray-950 text-gray-400 text-[10px] uppercase">
+                                    <tr>
+                                        <th class="p-2.5">Priority</th>
+                                        <th class="p-2.5 text-yellow-400">Jodi</th>
+                                        <th class="p-2.5 text-yellow-400">Panna</th>
+                                        <th class="p-2.5 text-yellow-400">Matro Panna</th>
+                                        <th class="p-2.5 text-cyan-400">10-Yr Hist Weight</th>
+                                        <th class="p-2.5 text-purple-400">Discussion Sentiment</th>
+                                        <th class="p-2.5 text-amber-400">Cartoon Decode</th>
+                                        <th class="p-2.5 text-emerald-400">Consensus Probability</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-800">
+                    `;
+
+                    m.candidates.forEach((cand, idx) => {
+                        bodyContent += `
+                            <tr class="hover:bg-gray-800/40">
+                                <td class="p-2.5 text-gray-500 font-bold">#0${idx + 1}</td>
+                                <td class="p-2.5 text-yellow-400 font-bold text-sm font-orbitron">${cand.jodi}</td>
+                                <td class="p-2.5 text-gray-200 font-bold">${cand.panna}</td>
+                                <td class="p-2.5 text-gray-300 font-bold">${cand.matro_panna}</td>
+                                <td class="p-2.5 text-cyan-400">${cand.hist_weight}</td>
+                                <td class="p-2.5 text-purple-400">${cand.sentiment_score}</td>
+                                <td class="p-2.5 text-amber-400">${cand.cartoon_decode}</td>
+                                <td class="p-2.5 text-emerald-400 font-bold font-orbitron text-sm">${cand.aggregate_prob}</td>
+                            </tr>
                         `;
-                        m.candidates.forEach((cand, idx) => {
-                            bodyContent += `
-                                <tr class="hover:bg-gray-800/40">
-                                    <td class="p-2.5 text-gray-500 font-bold">#0${idx + 1}</td>
-                                    <td class="p-2.5 text-yellow-400 font-bold text-sm font-orbitron">${cand.jodi}</td>
-                                    <td class="p-2.5 text-gray-200 font-bold">${cand.panna}</td>
-                                    <td class="p-2.5 text-gray-300 font-bold">${cand.matro_panna}</td>
-                                    <td class="p-2.5 text-cyan-400">${cand.hist_weight}</td>
-                                    <td class="p-2.5 text-purple-400">${cand.sentiment_score}</td>
-                                    <td class="p-2.5 text-amber-400">${cand.cartoon_decode}</td>
-                                    <td class="p-2.5 text-emerald-400 font-bold font-orbitron text-sm">${cand.aggregate_prob}</td>
-                                </tr>
-                            `;
-                        });
-                        bodyContent += `</tbody></table></div>`;
-                    }
+                    });
+
+                    bodyContent += `</tbody></table></div>`;
+
+                    const isSpecial = m.status.includes('SUNDAY');
+                    const badgeClass = isSpecial 
+                        ? 'bg-purple-950/50 text-purple-300 border border-purple-700' 
+                        : 'bg-emerald-950/40 text-emerald-400 border border-emerald-800';
 
                     block.innerHTML = `
                         <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-gray-800">
@@ -496,7 +507,7 @@ def serve_dashboard():
                                 <h3 class="font-orbitron font-bold text-base text-yellow-400">${m.market}</h3>
                                 <p class="text-[11px] text-gray-400 mt-0.5">${m.confidence_level}</p>
                             </div>
-                            <span class="text-xs px-2.5 py-1 rounded font-mono ${m.status.includes('OFF') ? 'bg-red-950/40 text-red-400 border border-red-800' : 'bg-emerald-950/40 text-emerald-400 border border-emerald-800'}">
+                            <span class="text-xs px-2.5 py-1 rounded font-mono ${badgeClass}">
                                 ${m.status}
                             </span>
                         </div>
@@ -505,7 +516,7 @@ def serve_dashboard():
                     master.appendChild(block);
                 });
 
-                terminalPrint(`[SUCCESS]: Deep scan refreshed for ${data.day}. Total node updates executed.`);
+                terminalPrint(`[SUCCESS]: Deep scan refreshed for ${data.day}. Telemetry active.`);
             } catch (err) {
                 terminalPrint(`[ERROR]: Market fetch failure: ${err.message}`);
             }
